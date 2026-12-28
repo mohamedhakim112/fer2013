@@ -6,16 +6,16 @@ This team project explores seven facial expression labels on 48 × 48 grayscale 
 
 The [Arabic interface](index.html) supports photo uploads and live webcam input. The [FastAPI server](app.py) runs on your computer and returns the three highest-scoring expression labels.
 
-The trained [ImprovedCNN model](models/ImprovedCNN.keras) is included. You can run the app without training a model in Colab. The model accepts 48 × 48 grayscale images and predicts seven expression classes.
+All eight trained [models](models/) are included. Each accepts a 48 × 48 grayscale image and predicts seven expression classes. The app uses **ImprovedCNN** by default.
 
-Clone the repository or extract the full project ZIP. Keep `models/ImprovedCNN.keras` in place and run these commands from the project root in a Python environment.
+Clone the repository or extract the full project ZIP. Keep the `models/` folder next to `app.py` and run these commands from the project root in a Python environment.
 
 ```sh
 python -m pip install -r requirements.txt
 python app.py
 ```
 
-To compare other models, add their exported `.keras` files to `models/` and restart the app.
+Choose a model from the dropdown to compare predictions on the same photo. The server loads all eight networks at startup, so the first launch can take a little time.
 
 The server opens the app in your browser on `http://127.0.0.1:8000/` or another available local port. Use `python app.py --no-browser` to open the printed URL yourself. The `/health` endpoint lists the loaded models.
 
@@ -33,8 +33,8 @@ Upload a JPG, PNG or WebP image up to 10 MB, or allow camera access for live pre
 
 | Approach | Models |
 | --- | --- |
-| Train from scratch | MLP, small CNN, improved CNN |
-| Transfer learning | MobileNetV2, EfficientNetB0, DenseNet121, ResNet50, VGG16 |
+| Train from scratch | [MLP](models/MLP.keras), [CNN](models/CNN.keras), [ImprovedCNN](models/ImprovedCNN.keras) |
+| Transfer learning | [MobileNetV2](models/MobileNetV2.keras), [EfficientNetB0](models/EfficientNetB0.keras), [DenseNet121](models/DenseNet121.keras), [VGG16](models/VGG16.keras), [ResNet50](models/ResNet50.keras) |
 
 The notebook selects checkpoints by validation accuracy and reports per-class metrics, macro F1 and confusion matrices. It includes Grad-CAM examples, TFLite conversion and code to build a FastAPI demo.
 
