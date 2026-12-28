@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ملامح | تحليل تعبيرات الوجه</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172f2d;background:#f4f6f2;font:16px/1.6 "Segoe UI",Tahoma,sans-serif}
+header,main,footer{max-width:1110px;margin:auto;padding:0 24px}
+header,footer,.row,.brand,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:86px;border-bottom:1px solid #dbe2db}.brand{font-size:26px;font-weight:bold}.logo{width:38px;height:38px;color:#acf1bf;background:#123f37;border-radius:12px;padding:6px}
+svg{height:21px;width:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+small,footer,.muted{color:#57706a;font-size:14px}.dot{display:inline-block;background:#1f9166;border-radius:50%;height:8px;width:8px;margin-left:7px}
+h1{font-size:clamp(26px,4vw,40px);margin:0;letter-spacing:-.6px}p{margin:3px 0 0}
+.intro{margin:32px 0 24px}.picker{display:flex;gap:7px;flex-direction:column;min-width:215px}
+button,select{font:600 16px "Segoe UI",Tahoma;cursor:pointer;color:inherit;background:white;border:1px solid #cedad3;border-radius:12px;min-height:46px;padding:0 16px}
+button{display:flex;align-items:center;justify-content:center;gap:8px;flex:1}
+button:hover{filter:brightness(.96)}button:disabled{opacity:.55;cursor:wait}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:20px}
+section{background:white;border:1px solid #dce4de;border-radius:22px;padding:20px;min-width:0}
+#stage{height:350px;position:relative;overflow:hidden;border-radius:14px;background:#102b29;color:#e2f5eb;display:grid;place-items:center}
+#stage.drag{outline:3px solid #4cbd8f}
+#empty{text-align:center;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(#a1ddc61c 1px,transparent 1px) center/18px 18px}
+#empty svg{width:102px;height:102px;stroke-width:2.6;color:#adf2c4;margin-bottom:18px}
+#empty strong{font-size:19px}#empty span{color:#a2bfb7;margin-top:8px;font-size:14px}
+img,video{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}
+video{transform:scaleX(-1)}[hidden]{display:none!important}
+.actions{margin-top:16px}.primary{background:#146148;color:white;border-color:#146148}
+.live{background:#9e352d;color:white;border-color:#9e352d}
+#reset{flex:0;padding:0 12px}
+#cropOption{display:block;margin-top:10px}input{accent-color:#146148}
+.results{padding:26px;display:flex;flex-direction:column}h2{margin:0;font-size:21px}
+#status{color:#5b726d;font-size:14px;min-height:50px;margin:8px 0}
+#status.error{color:#ae3429}
+#lead{background:#eef7f0;color:#155a45;border-radius:16px;padding:18px 20px;margin-bottom:15px}
+#lead b{font-size:29px}#lead strong{font-size:26px;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:6px;background:#edf2ef;margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#298566;border-radius:6px;transition:width .18s}
+.rank{margin:12px 0 18px}.rank span{font-size:15px}.rank b{font-size:14px;font-variant-numeric:tabular-nums}
+footer{padding-top:22px;padding-bottom:24px}a{color:#175e49}footer a{white-space:nowrap}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.intro{align-items:stretch;flex-direction:column;margin:20px 0}.picker{flex-direction:row;align-items:center;justify-content:space-between}header,main,footer{padding-inline:14px}section,.results{padding:14px}#stage{height:280px}button{padding:0 9px;font-size:14px}.actions{gap:6px}footer{align-items:start;flex-direction:column}.brand{font-size:22px}}
+</style>
+<header>
+<div class="brand"><svg class="logo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="7"/><path d="M8 9v1m8-1v1M8 14q4 5 8 0"/></svg>ملامح</div>
+<small id="connection">جارٍ الاتصال…</small>
+</header>
+<main>
+<div class="row intro">
+<div><h1>تحليل تعبيرات الوجه</h1><p class="muted">اختر صورة واضحة لوجه واحد أو استخدم الكاميرا مباشرة.</p></div>
+<label class="picker"><small>الموديل</small><select dir="ltr" id="model" aria-label="الموديل"></select></label>
+</div>
+<div class="grid">
+<section>
+<div id="stage">
+<div id="empty">
+<svg viewBox="0 0 100 100"><path d="M8 29V16Q8 8 16 8H29M71 8H84Q92 8 92 16V29M8 71V84Q8 92 16 92H29M71 92H84Q92 92 92 84V71"/><path d="M23 43C23 7 77 7 77 43V53C77 67 62 83 50 83S23 67 23 53Z" opacity=".6"/><path d="M37 41v5m26-5v5M39 61q11 10 22 0M50 43l-3 10h5"/></svg>
+<strong>اسحب صورة هنا</strong><span dir="ltr">JPG · PNG · WebP &nbsp; / &nbsp; 10 MB</span>
+</div>
+<img id="photo" alt="معاينة الصورة" hidden>
+<video id="video" muted autoplay playsinline hidden></video>
+</div>
+<div class="actions">
+<button class="primary" id="upload" disabled><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>رفع صورة</button>
+<button id="camera" disabled><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg><span id="camtext">تشغيل الكاميرا</span></button>
+<button id="reset" title="مسح" aria-label="مسح" hidden>✕</button>
+</div>
+<input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<label id="cropOption" class="muted" hidden><input id="cropped" type="checkbox"> الصورة مقصوصة على الوجه بالفعل</label>
+</section>
+<section class="results">
+<h2>أعلى ٣ توقعات</h2>
+<p id="status" role="status">ستظهر النسب هنا عند تحليل الوجه.</p>
+<div id="lead" class="row"><b id="winner">—</b><strong id="score" dir="ltr">—</strong></div>
+<div id="ranks"></div>
+<small>النسب تعبّر عن تقدير الموديل لشكل التعبير، ولا تحدد شعور الشخص الفعلي.</small>
+</section>
+</div>
+</main>
+<footer><span>معالجة محلية على جهازك. التطبيق لا يحفظ الصور أو الفيديو.</span><a href="/docs" target="_blank" rel="noopener">توثيق FastAPI ↗</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+const labels={angry:'غضب',disgust:'اشمئزاز',fear:'خوف',happy:'سعادة',neutral:'محايد',sad:'حزن',surprise:'دهشة'};
+const video=$('video'), canvas=document.createElement('canvas');
+let stream=null, image=null, preview=null, version=0, pending=null, busy=false;
+for(let i=0;i<3;i++)$('ranks').insertAdjacentHTML('beforeend','<div class="rank"><div class="row"><span>—</span><b dir="ltr">—</b></div><div class="bar"><i></i></div></div>');
+function render(top=[],message='',error=false){
+  $('status').textContent=message;
+  $('status').classList.toggle('error',error);
+  const pct=x=>x?(100*x.confidence).toFixed(1)+'%':'—';
+  $('winner').textContent=labels[top[0]?.label]||'—';
+  $('score').textContent=pct(top[0]);
+  document.querySelectorAll('.rank').forEach((row,i)=>{
+    row.querySelector('span').textContent=labels[top[i]?.label]||'—';
+    row.querySelector('b').textContent=pct(top[i]);
+    row.querySelector('i').style.width=top[i]?pct(top[i]):'0%';
+  });
+}
+function clearAll(){
+  version++;
+  pending?.abort();
+  stream?.getTracks().forEach(t=>t.stop());
+  stream=null;video.srcObject=null;image=null;
+  if(preview)URL.revokeObjectURL(preview);
+  preview=null;$('photo').removeAttribute('src');
+  video.hidden=$('photo').hidden=$('reset').hidden=$('cropOption').hidden=true;
+  $('empty').hidden=false;$('cropped').checked=false;
+  $('camtext').textContent='تشغيل الكاميرا';$('camera').classList.remove('live');
+  render([],'ستظهر النسب هنا عند تحليل الوجه.');
+}
+async function predict(blob,token,live=false){
+  if(token!==version||!blob)return;
+  const model=$('model').value;
+  const data=new FormData();data.append('file',blob,live?'frame.jpg':blob.name);
+  const params=new URLSearchParams({model,cropped:!live&&$('cropped').checked});
+  pending=new AbortController();
+  try{
+    const response=await fetch('/predict?'+params,{method:'POST',body:data,signal:pending.signal});
+    const out=await response.json();
+    if(token!==version||model!==$('model').value)return;
+    if(!response.ok)return render([],out.detail,true);
+    render(out.top3,live?'تحليل مباشر · '+model:'تم تحليل الصورة · '+model);
+  }catch(e){if(token===version)render([],'تعذّر الاتصال بالخادم المحلي.',true);}
+}
+function analyze(){
+  version++;pending?.abort();render([],'جارٍ تحليل الصورة…');predict(image,version);
+}
+function choose(file){
+  if(!file||!$('model').value)return;
+  clearAll();
+  if(file.size>10485760)return render([],'حجم الصورة أكبر من 10 ميجابايت.',true);
+  image=file;preview=URL.createObjectURL(file);
+  $('photo').src=preview;$('empty').hidden=true;
+  $('photo').hidden=$('reset').hidden=$('cropOption').hidden=false;
+  analyze();
+}
+$('upload').onclick=()=>$('file').click();
+$('file').onchange=e=>{choose(e.target.files[0]);e.target.value='';};
+$('stage').ondragover=e=>{e.preventDefault();$('stage').classList.add('drag');};
+$('stage').ondragleave=()=>$('stage').classList.remove('drag');
+$('stage').ondrop=e=>{e.preventDefault();$('stage').classList.remove('drag');choose(e.dataTransfer.files[0]);};
+$('reset').onclick=clearAll;
+$('model').onchange=()=>{if(image)analyze();else if(stream)render([],'جارٍ تبديل الموديل…');};
+$('cropped').onchange=analyze;
+$('camera').onclick=async()=>{
+  if(stream){clearAll();return;}
+  if(busy)return;
+  clearAll();const token=version;busy=true;
+  render([],'اسمح للمتصفح باستخدام الكاميرا.');
+  try{
+    const next=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+    if(token!==version){next.getTracks().forEach(t=>t.stop());return;}
+    stream=next;video.srcObject=stream;video.hidden=false;$('empty').hidden=true;
+    $('camtext').textContent='إيقاف الكاميرا';$('camera').classList.add('live');
+    stream.getVideoTracks()[0].onended=()=>{if(version===token)clearAll();};
+    await video.play();busy=false;
+    canvas.width=480;canvas.height=Math.round(480*video.videoHeight/video.videoWidth);
+    while(token===version){
+      canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+      const frame=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.85));
+      await predict(frame,token,true);
+      await new Promise(resolve=>setTimeout(resolve,180));
+    }
+  }catch(e){if(token===version){clearAll();render([],'تعذّر تشغيل الكاميرا. راجع الإذن وتأكد إنها مش مستخدمة في برنامج تاني.',true);}}
+  finally{busy=false;}
+};
+window.addEventListener('pagehide',clearAll);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)clearAll();});
+fetch('/health').then(r=>r.json()).then(data=>{
+  data.models.forEach(name=>$('model').add(new Option(name,name)));
+  $('model').value=data.default;
+  $('connection').innerHTML='<i class="dot"></i>متصل محليًا';
+  $('upload').disabled=$('camera').disabled=false;
+}).catch(()=>{$('connection').textContent='الخادم غير متاح';});
+</script>
+</html>

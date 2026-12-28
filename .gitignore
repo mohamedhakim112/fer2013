@@ -36,3 +36,4 @@ __pycache__/
 train/
 test/
 fer_data/
+.deps/

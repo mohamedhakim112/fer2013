@@ -2,6 +2,22 @@
 
 This team project explores seven facial expression labels on 48 × 48 grayscale images. A predicted expression describes what the image looks like. It cannot establish what a person feels.
 
+## Local web app · ملامح
+
+The [Arabic interface](index.html) supports photo uploads and live webcam input. The [FastAPI server](app.py) runs on your computer and returns the three highest-scoring expression labels.
+
+1. Train **ImprovedCNN** in the notebook below and copy the exported model to `models/ImprovedCNN.keras` next to `app.py`. The trained weights are not included in this repository. You can add the other exported `.keras` files to the same folder to compare models.
+2. From the repository root, run the following commands in a Python environment.
+
+```sh
+python -m pip install -r requirements.txt
+python app.py
+```
+
+The server opens the app in your browser on `http://127.0.0.1:8000/` or another available local port. Use `python app.py --no-browser` to open the printed URL yourself. The `/health` endpoint lists the loaded models.
+
+Upload a JPG, PNG or WebP image up to 10 MB, or allow camera access for live predictions. Select the cropped-face option only if the image already contains a tightly cropped face. Press Ctrl+C in the terminal to stop the server.
+
 ## Run in Google Colab
 
 1. Download [FER2013_All_in_One.ipynb](FER2013_All_in_One.ipynb), upload it to Colab and select a GPU runtime.
