@@ -31,6 +31,13 @@ __pycache__/
 *.joblib
 *.keras
 !models/ImprovedCNN.keras
+!models/MLP.keras
+!models/CNN.keras
+!models/MobileNetV2.keras
+!models/EfficientNetB0.keras
+!models/DenseNet121.keras
+!models/VGG16.keras
+!models/ResNet50.keras
 *.h5
 *.tflite
 *.zip

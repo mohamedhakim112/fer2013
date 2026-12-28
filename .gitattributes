@@ -8,3 +8,4 @@
 *.pdf binary
 *.pbix binary
 *.zip binary
+*.keras binary
