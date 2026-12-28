@@ -6,13 +6,16 @@ This team project explores seven facial expression labels on 48 × 48 grayscale 
 
 The [Arabic interface](index.html) supports photo uploads and live webcam input. The [FastAPI server](app.py) runs on your computer and returns the three highest-scoring expression labels.
 
-1. Train **ImprovedCNN** in the notebook below and copy the exported model to `models/ImprovedCNN.keras` next to `app.py`. The trained weights are not included in this repository. You can add the other exported `.keras` files to the same folder to compare models.
-2. From the repository root, run the following commands in a Python environment.
+The trained [ImprovedCNN model](models/ImprovedCNN.keras) is included. You can run the app without training a model in Colab. The model accepts 48 × 48 grayscale images and predicts seven expression classes.
+
+Clone the repository or extract the full project ZIP. Keep `models/ImprovedCNN.keras` in place and run these commands from the project root in a Python environment.
 
 ```sh
 python -m pip install -r requirements.txt
 python app.py
 ```
+
+To compare other models, add their exported `.keras` files to `models/` and restart the app.
 
 The server opens the app in your browser on `http://127.0.0.1:8000/` or another available local port. Use `python app.py --no-browser` to open the printed URL yourself. The `/health` endpoint lists the loaded models.
 
@@ -35,4 +38,4 @@ Upload a JPG, PNG or WebP image up to 10 MB, or allow camera access for live pre
 
 The notebook selects checkpoints by validation accuracy and reports per-class metrics, macro F1 and confusion matrices. It includes Grad-CAM examples, TFLite conversion and code to build a FastAPI demo.
 
-The saved notebook contains preprocessing outputs. Training the models, generating comparison tables and exporting weights require a new run.
+The saved notebook contains preprocessing outputs. Run the training cells to reproduce the comparison tables or export additional models.
